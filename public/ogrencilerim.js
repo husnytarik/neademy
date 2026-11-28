@@ -75,8 +75,8 @@ function genelCiz() {
   const d = profil.devam, p = profil.ogrenci, b = dosya.bilgi;
   const kimlik = el('div', undefined, 'profil-blok');
   kimlik.append(satir('Sınıf', p.sinif), satir('Okul no', p.okulNo || '—'), satir('Devam', `%${yuzde(d)} · ${d.gelmedi} gün gelmedi`));
-  const acik = dosya.odevler.filter(x => ['verildi', 'yapilamadi', 'duzeltme'].includes(x.durum)).length;
-  kimlik.append(satir('Bekleyen ödev', acik ? `${acik} ödev` : 'Yok'));
+  const acik = dosya.odevler.filter(x => ['gecikti', 'yapilamadi', 'duzeltme'].includes(x.durum)).length;
+  kimlik.append(satir('Süresi geçen ödev', acik ? `${acik} ödev` : 'Yok'));
   if (dosya.kulup) kimlik.append(satir('Kulüp', dosya.kulup.ad));
   k.append(el('h3', 'Öğrenci', 'baslik3'), kimlik, el('h3', 'İletişim', 'baslik3'));
   if (!profil.veliler.length) k.appendChild(el('p', 'Bağlı veli kaydı yok.', 'alt'));

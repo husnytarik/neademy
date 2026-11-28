@@ -58,11 +58,12 @@ export function ogrenciDosyasi(id, o1) {
       gorusmeler: gorusmeler.filter(g => g.donemId === d.id),
     }));
 
-  // Ödev: son ödevler ve öğrencinin durumu (satır yoksa "verildi")
+  // Ödev: yalnız süresi geçip yapılmamış (işaretsiz, yapamadı, düzeltme bekleyen) ödevler
   const odevler = db.prepare(`SELECT od.id, od.title AS baslik, od.due_date AS son, co.name AS ders, d.durum, d.ogretmen_notu AS ogretmenNotu
     FROM odevler od JOIN assignments a ON a.id = od.assignment_id JOIN courses co ON co.id = a.course_id
     LEFT JOIN odev_durumlari d ON d.odev_id = od.id AND d.student_membership_id = ?
-    WHERE a.class_id = ? ORDER BY od.due_date DESC, od.id DESC LIMIT 15`).all(id, o1.sinifId).map(x => ({ ...x, durum: x.durum || 'verildi' }));
+    WHERE a.class_id = ? AND od.due_date < ? AND (d.durum IS NULL OR d.durum IN ('yapilamadi','duzeltme'))
+    ORDER BY od.due_date DESC, od.id DESC LIMIT 15`).all(id, o1.sinifId, bugun).map(x => ({ ...x, durum: x.durum || 'gecikti' }));
 
   const kulup = db.prepare(`SELECT k.ad, k.tema,
       (SELECT COUNT(*) FROM kulup_katilim kk JOIN kulup_calismalar cc ON cc.id = kk.calisma_id WHERE cc.kulup_id = k.id AND kk.student_membership_id = ? AND kk.durum = 'geldi') AS geldi,

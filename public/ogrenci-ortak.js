@@ -4,8 +4,8 @@ const OgrOrtak = (() => {
   const el = gEl;
   const RENK = { geldi: '#2e9e5b', gelmedi: '#d64545', gec: '#e0a100', izinli: '#8a867d' };
   const DURUM_AD = { gelmedi: 'Gelmedi', gec: 'Geç', izinli: 'İzinli' };
-  const ODEV_AD = { verildi: 'Verildi', yapildi: 'Yaptı · onay bekliyor', yapilamadi: 'Yapamadı', dogrulandi: 'Doğrulandı', duzeltme: 'Düzeltme istendi' };
-  const ODEV_SINIF = { verildi: 'bekle', yapildi: 'bekle', yapilamadi: 'eksik', dogrulandi: 'onay', duzeltme: 'eksik' };
+  const ODEV_AD = { gecikti: 'Yapılmadı', verildi: 'Verildi', yapildi: 'Yaptı · onay bekliyor', yapilamadi: 'Yapamadı', dogrulandi: 'Doğrulandı', duzeltme: 'Düzeltme istendi' };
+  const ODEV_SINIF = { gecikti: 'eksik', verildi: 'bekle', yapildi: 'bekle', yapilamadi: 'eksik', dogrulandi: 'onay', duzeltme: 'eksik' };
   const ETUT_DEVAM = { geldi: 'Geldi', gelmedi: 'Gelmedi', izinli: 'İzinli' };
   const kisaTarih = t => t.split('-').reverse().slice(0, 2).join('.');
   const tarihYaz = t => t.split('-').reverse().join('.');
@@ -62,8 +62,8 @@ const OgrOrtak = (() => {
   }
 
   function odev(k, dosya) {
-    k.append(el('h3', 'Son ödevler', 'baslik3'));
-    if (!dosya.odevler.length) k.appendChild(el('p', 'Ödev kaydı yok.', 'alt'));
+    k.append(el('h3', 'Süresi geçen ödevler', 'baslik3'));
+    if (!dosya.odevler.length) k.appendChild(el('p', 'Süresi geçen, yapılmamış ödev yok.', 'alt'));
     for (const x of dosya.odevler) {
       const s = el('div', undefined, 'ogd-satir');
       const sol = el('div');

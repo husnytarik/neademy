@@ -249,7 +249,7 @@ List<Widget> profilIcerik(BuildContext context, Map<String, dynamic> p, Map<Stri
       ),
     ],
     if (odevler.isNotEmpty) ...[
-      const Baslik('Son ödevler', ust: 8),
+      const Baslik('Süresi geçen ödevler', ust: 8),
       KartKutu(
         child: Column(
           children: [
@@ -319,7 +319,7 @@ List<Widget> profilIcerik(BuildContext context, Map<String, dynamic> p, Map<Stri
   ];
 }
 
-const _odevDurum = {'verildi': 'Verildi', 'yapildi': 'Yaptı', 'yapilamadi': 'Yapamadı', 'dogrulandi': 'Doğrulandı', 'duzeltme': 'Düzeltme'};
+const _odevDurum = {'gecikti': 'Yapılmadı', 'verildi': 'Verildi', 'yapildi': 'Yaptı', 'yapilamadi': 'Yapamadı', 'dogrulandi': 'Doğrulandı', 'duzeltme': 'Düzeltme'};
 
 class _Satir extends StatelessWidget {
   const _Satir(this.etiket, this.deger);
