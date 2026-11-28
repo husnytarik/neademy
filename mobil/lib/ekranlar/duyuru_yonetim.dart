@@ -163,7 +163,7 @@ class _DuyuruFormuState extends State<_DuyuruFormu> {
               child: _hata == null ? const CircularProgressIndicator(strokeWidth: 2.5) : Text(_hata!, style: TextStyle(color: context.soluk)),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
               children: [
                 TextField(
                   controller: _baslik,

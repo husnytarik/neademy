@@ -73,7 +73,7 @@ class _HizliGirisEkraniState extends State<HizliGirisEkrani> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Hızlı giriş')),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
         if (_gruplar == null) ...[
           if (_mesgul && _anahtar.text.isEmpty) const Padding(padding: EdgeInsets.symmetric(vertical: 24), child: Center(child: CircularProgressIndicator(strokeWidth: 2.5))),

@@ -522,7 +522,7 @@ class _KararSayfasiState extends State<_KararSayfasi> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Alınan kararlar')),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
         Text(widget.baslik, style: serif.copyWith(fontSize: 17, fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
@@ -619,7 +619,7 @@ class _ToplantiFormuState extends State<_ToplantiFormu> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.mevcut == null ? 'Yeni toplantı' : 'Toplantıyı düzenle')),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
         TextField(
           controller: _baslik,

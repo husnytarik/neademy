@@ -988,7 +988,7 @@ class _OgrenciFormuState extends State<OgrenciFormu> {
     return Scaffold(
       appBar: AppBar(title: Text(baslik)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           const Baslik('Öğrenci', ust: 4),
           _fotoBolumu(),

@@ -516,7 +516,7 @@ class _OgrenciEkleState extends State<_OgrenciEkle> {
     body: Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
           child: Column(
             children: [
               TextField(controller: _ara, textInputAction: TextInputAction.search, onSubmitted: (_) => _yukle(), decoration: InputDecoration(labelText: 'Öğrenci ara', suffixIcon: IconButton(icon: const Icon(Icons.search), onPressed: _yukle))),

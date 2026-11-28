@@ -325,7 +325,7 @@ class _KulupOturumEkraniState extends State<KulupOturumEkrani> {
     return Scaffold(
       appBar: AppBar(title: Text(kulup.s('ad'))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           Text('${uzunTarih(widget.tarih)} · ${kulup.n('dersSaati')}. ders ${kulup.s('aralik')}', style: TextStyle(color: context.soluk)),
           const SizedBox(height: 12),

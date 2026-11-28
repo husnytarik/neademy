@@ -346,7 +346,7 @@ class _DersFormuState extends State<_DersFormu> {
     return Scaffold(
       appBar: AppBar(title: Text(d == null ? 'Yeni ders' : d.s('ad'))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           TextField(
             controller: _ad,
@@ -437,7 +437,7 @@ class _SinifEkleState extends State<_SinifEkle> {
     return Scaffold(
       appBar: AppBar(title: const Text('Sınıf aç')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           DropdownButtonFormField<int>(
             initialValue: _sube == 0 ? null : _sube,

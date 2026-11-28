@@ -467,7 +467,7 @@ class _GozlemFormuState extends State<_GozlemFormu> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.ogrenci.s('ad'))),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
         Text('${_kisaAd(widget.donem.s('ad'))} · gözlem girişi', style: serif.copyWith(fontSize: 17, fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
@@ -560,7 +560,7 @@ class _GorusmeFormuDurum extends State<GorusmeFormu> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.mevcut == null ? 'Yeni not' : 'Notu düzenle')),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
         Sekmeler(secenekler: const [('toplanti', 'Veli toplantısı'), ('gorusme', 'Veli görüşmesi')], secili: _tur, degisti: (s) => setState(() => _tur = s)),
         const SizedBox(height: 14),

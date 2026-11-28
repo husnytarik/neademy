@@ -148,7 +148,7 @@ class _SekmeGovdesiState extends State<_SekmeGovdesi> {
       onRefresh: _yukle,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: widget.cizim(context, v, _yukle),
       ),
     );

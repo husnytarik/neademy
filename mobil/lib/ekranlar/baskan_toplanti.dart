@@ -235,7 +235,7 @@ class _ToplantiFormuState extends State<_ToplantiFormu> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.toplanti == null ? 'Yeni toplantı' : 'Toplantıyı düzenle')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           TextField(
             controller: _baslik,

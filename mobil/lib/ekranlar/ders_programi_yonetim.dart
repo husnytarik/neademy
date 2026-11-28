@@ -830,7 +830,7 @@ class _GorevFormuState extends State<_GorevFormu> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.gorev == null ? 'Yeni nöbet / görev' : 'Nöbet / görevi düzenle')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           DropdownButtonFormField<int>(
             initialValue: _kisi,

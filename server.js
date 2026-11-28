@@ -95,7 +95,6 @@ const MAKS_DENEME = 5;
 const MODULLER = [
   { id: 'hakkimizda', ad: 'Okulumuz', aciklama: 'Kurumumuz ve okulumuz hakkında: tanıtım, iletişim, yönetim, sosyal medya', roller: ['yonetim', 'ogretmen', 'ogrenci', 'veli'], yol: '/hakkimizda' },
   { id: 'kurum', ad: 'Okul kurulumu', aciklama: 'Kurum profili, kampüsler, okullar, müdür ve müdür yardımcıları', roller: ['yonetim'], yetki: ['kurum'], yol: '/kurum' },
-  { id: 'kampusler', ad: 'Kampüs ve okullar', aciklama: 'Kampüs ve okulların öğrenci, öğretmen, devamsızlık ve yönetici özeti; yazdırılabilir', roller: ['yonetim'], yetki: ['kurum'], yol: '/kampusler' },
   { id: 'kullanici-rol', ad: 'Kişiler', aciklama: 'Personel ekle, düzenle, görev ver, okuldan ayrıldı olarak işaretle; roller ve yetkiler', roller: ['yonetim'], yetki: ['kullanici-rol'], yol: '/kisiler', kapsam: 'kurum' },
   { id: 'ogrenci-yonetim', ad: 'Öğrenciler', aciklama: 'Öğrenci kaydı, kayıt bilgileri ve her öğrencinin güncel durum dosyası', roller: ['yonetim'], yetki: ['ogrenci-gor'], yol: '/ogrenciler' },
   { id: 'okul-kurulum', ad: 'Sınıf ve kadro', aciklama: 'Ders, öğretmen, öğrenci ve sınıf kayıtları ile atamalar', roller: ['yonetim'], yetki: ['kadro'], yol: '/kurulum' },

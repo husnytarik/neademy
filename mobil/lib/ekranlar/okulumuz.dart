@@ -41,7 +41,7 @@ class OkulumuzEkrani extends StatelessWidget {
                 MaterialPageRoute(
                   builder: (_) => Scaffold(
                     appBar: AppBar(title: Text(o.s('ad'))),
-                    body: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [_OkulBolumu(api: api, v: v, okul: o)]),
+                    body: ListView(padding: const EdgeInsets.fromLTRB(16, 20, 16, 32), children: [_OkulBolumu(api: api, v: v, okul: o)]),
                   ),
                 ),
               ),

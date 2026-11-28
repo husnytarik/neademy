@@ -376,7 +376,7 @@ class _YeniKisiState extends State<_YeniKisi> {
     return Scaffold(
       appBar: AppBar(title: const Text('Yeni kişi')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           TextField(
             controller: _ad,
@@ -538,7 +538,7 @@ class _RolFormuState extends State<_RolFormu> {
     return Scaffold(
       appBar: AppBar(title: Text(yeni ? 'Yeni rol' : r.s('ad'))),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           if (yeni)
             TextField(

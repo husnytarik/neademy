@@ -161,7 +161,7 @@ class _TeslimKoduEkraniState extends State<TeslimKoduEkrani> with WidgetsBinding
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Teslim kodu')),
         body: SafeArea(
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [_icerik(context)]),
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 20, 16, 32), children: [_icerik(context)]),
         ),
       );
 
@@ -594,7 +594,7 @@ class _TeslimKapiEkraniState extends State<TeslimKapiEkrani> {
   Widget build(BuildContext context) => Scaffold(
         appBar: AppBar(title: const Text('Teslim kapısı')),
         body: SafeArea(
-          child: ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+          child: ListView(padding: const EdgeInsets.fromLTRB(16, 20, 16, 32), children: [
             switch (_asama) {
               _Asama.tara => _tara(context),
               _Asama.secim => _secim(context),

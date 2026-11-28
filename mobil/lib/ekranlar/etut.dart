@@ -406,7 +406,7 @@ class _EtutYoklamasiState extends State<_EtutYoklamasi> {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 16),
                 children: [
                   Text(widget.etut.s('konu'), style: serif.copyWith(fontSize: 18, fontWeight: FontWeight.w700)),
                   const SizedBox(height: 14),
@@ -600,7 +600,7 @@ class _EtutFormuState extends State<_EtutFormu> {
       appBar: AppBar(title: const Text('Yeni etüt')),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+          padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
           children: [
             TextField(
               controller: _konu,

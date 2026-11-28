@@ -262,7 +262,7 @@ class _GorusmeFormuState extends State<_GorusmeFormu> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: Text(widget.duzenle == null ? 'Yeni görüşme' : 'Görüşmeyi düzenle')),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
         if (widget.duzenle == null) ...[
           if (_ogrenciId != null) ListTile(contentPadding: EdgeInsets.zero, title: Text(_ogrenciAd), subtitle: const Text('Seçili öğrenci'), trailing: IconButton(icon: const Icon(Icons.close), onPressed: () => setState(() => _ogrenciId = null))),
@@ -513,7 +513,7 @@ class _FormOlusturState extends State<_FormOlustur> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Yeni test / anket')),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
         SegmentedButton<String>(segments: const [ButtonSegment(value: 'anket', label: Text('Anket')), ButtonSegment(value: 'test', label: Text('Test'))], selected: {_tur}, onSelectionChanged: (v) => setState(() => _tur = v.first)),
         const SizedBox(height: 10),

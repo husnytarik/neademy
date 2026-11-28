@@ -153,7 +153,7 @@ class _MesajYazState extends State<_MesajYaz> {
       appBar: AppBar(title: const Text('Yeni mesaj')),
       body: s == null
           ? Center(child: _hata == null ? const CircularProgressIndicator(strokeWidth: 2.5) : Text(_hata!, style: TextStyle(color: context.soluk)))
-          : ListView(padding: const EdgeInsets.fromLTRB(16, 8, 16, 32), children: [
+          : ListView(padding: const EdgeInsets.fromLTRB(16, 20, 16, 32), children: [
               DropdownButtonFormField<int>(
                 initialValue: _sinif,
                 decoration: const InputDecoration(labelText: 'Sınıf'),

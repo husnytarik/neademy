@@ -1932,7 +1932,7 @@ class _SinavDuzenleState extends State<_SinavDuzenle> {
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Sınavı düzenle')),
     body: ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+      padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
         TextField(
           controller: _ad,
@@ -2075,7 +2075,7 @@ class _YeniSinavFormuState extends State<_YeniSinavFormu> {
               child: _hata == null ? const CircularProgressIndicator(strokeWidth: 2.5) : Text(_hata!, style: TextStyle(color: context.soluk)),
             )
           : ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+              padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
               children: [
                 Sekmeler(secenekler: const [('test', 'Test (deneme/açılış)'), ('yazili', 'Yazılı')], secili: _tur, degisti: (v) => setState(() => _tur = v)),
                 const SizedBox(height: 14),

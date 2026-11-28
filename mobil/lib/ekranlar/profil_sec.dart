@@ -46,7 +46,7 @@ class _ProfilSecEkraniState extends State<ProfilSecEkrani> {
         ],
       ),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           Text('Hangi profille devam edelim?', style: TextStyle(color: context.soluk, fontSize: 15)),
           const SizedBox(height: 16),

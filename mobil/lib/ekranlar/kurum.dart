@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../bilesenler/ortak.dart';
 import '../cekirdek/api.dart';
@@ -492,6 +493,33 @@ class _OkulOzeti extends StatelessWidget {
 // ---------------------------------------------------------------------------------------------
 // Kurum ve okul kurulumu: düzenlenebilir
 
+void _kurumFoyu(BuildContext context, Api api, Map<String, dynamic> v) {
+  final k = (v['kurum'] as Map).cast<String, dynamic>();
+  final okullar = _tumOkullar(v);
+  final kampusler = v.l('kampusler');
+  final kurucu = v.l('kurucular').map((c) => c.s('ad')).join(', ');
+  raporYazdir(
+    context,
+    api,
+    kurum: k.s('ad'),
+    baslik: 'Kurum föyü',
+    alt: '${kampusler.length} kampüs · ${okullar.length} okul${kurucu.isEmpty ? '' : ' · Kurucu: $kurucu'}',
+    bolumler: [
+      RaporBolumu(baslik: 'Genel durum', ozet: _sayiOzeti(okullar, kampus: kampusler.length)),
+      RaporBolumu(
+        baslik: 'Kampüs ve okul yönetimi',
+        sutunlar: const ['Kampüs', 'Okul', 'Müdür', 'Öğrenci', 'Öğretmen'],
+        satirlar: [
+          for (final c in kampusler)
+            for (final o in c.l('okullar'))
+              [_sade(c.s('ad')), o.s('ad'), o.l('yoneticiler').where((y) => y.s('gorev') == 'mudur').map((y) => y.s('ad')).join(', '), '${o.n('ogrenci')}', '${o.n('ogretmen')}'],
+        ],
+        bos: 'Henüz kampüs eklenmedi.',
+      ),
+    ],
+  );
+}
+
 class KurumEkrani extends StatefulWidget {
   const KurumEkrani({super.key, required this.api});
 
@@ -517,8 +545,11 @@ class _KurumEkraniState extends State<KurumEkrani> {
     getir: () => api.get('/api/yonetim/kurum'),
     eylemler: (context, raw) {
       final v = raw as Map<String, dynamic>;
-      if (v['kurumYonetimi'] != true) return const [];
-      return [IconButton(tooltip: 'Kurum bilgilerini ve tanıtımı düzenle', icon: const Icon(Icons.edit_outlined), onPressed: () => _ekran(_KurumFormu(api: api, v: v)))];
+      return [
+        YazdirDugmesi(onPressed: () => _kurumFoyu(context, api, v)),
+        if (v['kurumYonetimi'] == true)
+          IconButton(tooltip: 'Kurum bilgilerini ve tanıtımı düzenle', icon: const Icon(Icons.edit_outlined), onPressed: () => _ekran(_KurumFormu(api: api, v: v))),
+      ];
     },
     cizim: (context, raw) {
       final v = raw as Map<String, dynamic>;
@@ -668,8 +699,11 @@ class _OkulSayfasiState extends State<_OkulSayfasi> {
     eylemler: (context, raw) {
       final v = raw as Map<String, dynamic>;
       final o = _tumOkullar(v).where((x) => x.n('id') == widget.okulId).firstOrNull;
-      if (o == null || !widget.yonetim) return const [];
-      return [IconButton(tooltip: 'Okul bilgilerini ve tanıtımı düzenle', icon: const Icon(Icons.edit_outlined), onPressed: () => _duzenle(context, v, o))];
+      if (o == null) return const [];
+      return [
+        YazdirDugmesi(onPressed: () => raporYazdir(context, widget.api, baslik: o.s('ad'), alt: o.s('tur'), bolumler: _okulBolumleri(o, v))),
+        if (widget.yonetim) IconButton(tooltip: 'Okul bilgilerini ve tanıtımı düzenle', icon: const Icon(Icons.edit_outlined), onPressed: () => _duzenle(context, v, o)),
+      ];
     },
     cizim: (context, raw) {
       final v = raw as Map<String, dynamic>;
@@ -807,17 +841,16 @@ class _Tanitim {
   ];
 }
 
-/// Tanıtım alanları (Okulumuz sayfasında görünür): açılır bölüm, açık gelir.
-Widget _tanitimBolumu(_Tanitim t) => Theme(
-  data: ThemeData(dividerColor: Colors.transparent),
-  child: ExpansionTile(
-    initiallyExpanded: true,
-    tilePadding: EdgeInsets.zero,
-    childrenPadding: const EdgeInsets.only(bottom: 8),
-    title: const Text('Tanıtım (Okulumuz sayfası)', style: TextStyle(fontWeight: FontWeight.w600)),
-    subtitle: const Text('Açıklama, web sitesi, sosyal medya'),
-    children: t.alan(),
-  ),
+/// Tanıtım alanları (Okulumuz sayfasında görünür): başlık altında, diğer alanlarla aynı çerçeveli görünümde.
+Widget _tanitimBolumu(_Tanitim t) => Column(
+  crossAxisAlignment: CrossAxisAlignment.start,
+  children: [
+    const SizedBox(height: 8),
+    const Baslik('Okulumuz sayfası'),
+    Text('Veli ve öğrenciler bu bilgileri görür.', style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+    const SizedBox(height: 14),
+    ...t.alan(),
+  ],
 );
 
 mixin _Kaydet<T extends StatefulWidget> on State<T> {
@@ -889,7 +922,7 @@ class _KurumFormuState extends State<_KurumFormu> with _Kaydet {
     return Scaffold(
       appBar: AppBar(title: const Text('Kurum profili')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           ...[
             _LogoAlani(
@@ -901,12 +934,12 @@ class _KurumFormuState extends State<_KurumFormu> with _Kaydet {
             ),
             TextField(
               controller: _ad,
-              maxLength: 80,
+              inputFormatters: [LengthLimitingTextInputFormatter(80)],
               decoration: const InputDecoration(labelText: 'Kurum adı'),
             ),
             TextField(
               controller: _kisa,
-              maxLength: 30,
+              inputFormatters: [LengthLimitingTextInputFormatter(30)],
               decoration: const InputDecoration(labelText: 'Kısa ad', hintText: 'İsteğe bağlı'),
             ),
             TextField(
@@ -1005,11 +1038,11 @@ class _KampusFormuState extends State<_KampusFormu> with _Kaydet {
     return Scaffold(
       appBar: AppBar(title: Text(k == null ? 'Yeni kampüs' : 'Kampüsü düzenle')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           TextField(
             controller: _ad,
-            maxLength: 80,
+            inputFormatters: [LengthLimitingTextInputFormatter(80)],
             decoration: const InputDecoration(labelText: 'Kampüs adı'),
           ),
           TextField(
@@ -1078,7 +1111,7 @@ class _OkulFormuState extends State<_OkulFormu> with _Kaydet {
     return Scaffold(
       appBar: AppBar(title: Text(okul == null ? 'Yeni okul' : 'Okulu düzenle')),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           ...[
             if (okul != null)
@@ -1091,7 +1124,7 @@ class _OkulFormuState extends State<_OkulFormu> with _Kaydet {
               ),
             TextField(
               controller: _ad,
-              maxLength: 80,
+              inputFormatters: [LengthLimitingTextInputFormatter(80)],
               decoration: const InputDecoration(labelText: 'Okul adı'),
             ),
             DropdownButtonFormField<String>(
@@ -1106,7 +1139,7 @@ class _OkulFormuState extends State<_OkulFormu> with _Kaydet {
             const SizedBox(height: 10),
             TextField(
               controller: _kod,
-              maxLength: 30,
+              inputFormatters: [LengthLimitingTextInputFormatter(30)],
               decoration: const InputDecoration(labelText: 'Kurum kodu'),
             ),
             TextField(
@@ -1232,7 +1265,7 @@ class _KisiFormuState extends State<_KisiFormu> with _Kaydet {
     return Scaffold(
       appBar: AppBar(title: Text(widget.baslik)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
         children: [
           if (widget.gorevSec) ...[
             DropdownButtonFormField<String>(
@@ -1261,12 +1294,12 @@ class _KisiFormuState extends State<_KisiFormu> with _Kaydet {
             const SizedBox(height: 12),
             TextField(
               controller: _ad,
-              maxLength: 80,
+              inputFormatters: [LengthLimitingTextInputFormatter(80)],
               decoration: const InputDecoration(labelText: 'Ad soyad'),
             ),
             TextField(
               controller: _kimlik,
-              maxLength: 20,
+              inputFormatters: [LengthLimitingTextInputFormatter(20)],
               decoration: const InputDecoration(labelText: 'T.C. kimlik / pasaport no'),
             ),
             const SizedBox(height: 10),
