@@ -235,6 +235,24 @@ class _OgretmenOzetiState extends State<OgretmenOzeti> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (liste != null) _siradaki(context, liste),
+        if (liste != null && liste['hafta_sonu'] != true && liste.l('gunluk').length > 1) ...[
+          const SizedBox(height: 18),
+          Text('Bugünün programı', style: serif.copyWith(fontSize: 19, fontWeight: FontWeight.w600)),
+          const SizedBox(height: 6),
+          for (final d in liste.l('gunluk'))
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              leading: SizedBox(width: 48, child: Text(d.s('aralik').split('–').first, style: serif.copyWith(fontSize: 16, fontWeight: FontWeight.w600))),
+              title: Text(d.s('sinif'), style: const TextStyle(fontWeight: FontWeight.w600)),
+              subtitle: Text(d['kulupId'] != null ? 'Kulüp dersi' : d.s('ders')),
+              trailing: Text(
+                const {'tamam': '✓', 'gecikti': '!', 'iptal': 'İptal'}[d.s('durum')] ?? '${d.n('dersSaati')}. ders',
+                style: TextStyle(color: d.s('durum') == 'gecikti' ? const Color(0xFFD64545) : context.soluk, fontWeight: FontWeight.w600),
+              ),
+              onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => DerslerimEkrani(api: widget.api))).then((_) => _yukle()),
+            ),
+        ],
         if (_bekleyenler.isNotEmpty) ...[
           const SizedBox(height: 12),
           Container(

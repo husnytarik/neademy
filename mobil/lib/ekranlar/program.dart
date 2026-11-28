@@ -92,6 +92,73 @@ class _ProgramEkraniState extends State<ProgramEkrani> {
   );
 }
 
+/// Ana sayfa (öğrenci ve veli): bugünün dersleri ve etütleri; dokununca tam program açılır.
+class BugunProgrami extends StatefulWidget {
+  const BugunProgrami({super.key, required this.api});
+
+  final Api api;
+
+  @override
+  State<BugunProgrami> createState() => _BugunProgramiState();
+}
+
+class _BugunProgramiState extends State<BugunProgrami> {
+  late Future<dynamic> _f = widget.api.get('/api/ders/program');
+  int? _cocuk;
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<dynamic>(
+    future: _f,
+    builder: (context, s) {
+      if (s.connectionState != ConnectionState.done) {
+        return const Padding(padding: EdgeInsets.all(24), child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)));
+      }
+      if (s.hasError || s.data is! Map<String, dynamic>) {
+        return Padding(padding: const EdgeInsets.all(16), child: Text('Program yüklenemedi.', style: TextStyle(color: context.soluk)));
+      }
+      final v = s.data as Map<String, dynamic>;
+      final cocuklar = v.l('cocuklar');
+      final bugun = v.s('bugun');
+      final gun = v.l('gunler').where((g) => g.s('tarih') == bugun).firstOrNull;
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(child: Text('Bugünün programı', style: serif.copyWith(fontSize: 19, fontWeight: FontWeight.w600))),
+              TextButton(
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProgramEkrani(api: widget.api))),
+                child: const Text('Haftalık'),
+              ),
+            ],
+          ),
+          if (bugun.isNotEmpty) Text(uzunTarih(bugun), style: TextStyle(color: context.soluk, fontSize: 13)),
+          if (cocuklar.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: DropdownButtonFormField<int>(
+                initialValue: _cocuk ?? v.n('cocuk'),
+                decoration: const InputDecoration(isDense: true),
+                items: [for (final c in cocuklar) DropdownMenuItem(value: c.n('id'), child: Text(c.s('ad')))],
+                onChanged: (id) => setState(() {
+                  _cocuk = id;
+                  _f = widget.api.get('/api/ders/program?cocuk=$id');
+                }),
+              ),
+            ),
+          const SizedBox(height: 10),
+          if (cocuklar.isEmpty)
+            const BosNot('Bağlı öğrenci bulunamadı.')
+          else if (gun == null)
+            Text('Bugün için program yok.', style: TextStyle(color: context.soluk))
+          else
+            _Gun(gun, bugun: bugun, baslikGoster: false),
+        ],
+      );
+    },
+  );
+}
+
 class _Gun extends StatelessWidget {
   const _Gun(this.g, {required this.bugun, this.baslikGoster = true});
 

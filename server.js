@@ -359,6 +359,33 @@ async function api(req, res, url) {
     return json(res, 200, { rol: o.role, moduller: liste });
   }
 
+  // Alt gezinme rozetleri: modül kimliği → bekleyen sayı (okunmamış duyuru, yanıt bekleyen etüt, yeni ödev mesajı)
+  if (req.method === 'GET' && url.pathname === '/api/rozetler') {
+    const o = oturum(req);
+    if (!o) return json(res, 401, { hata: 'Oturum yok' });
+    const r = {};
+    const say = (sql, ...p) => { try { return db.prepare(sql).get(...p).n; } catch { return 0; } };
+    if (o.role !== 'yonetim') {
+      const sube = db.prepare('SELECT branch_id AS s FROM memberships WHERE id = ?').get(o.membership_id)?.s;
+      const zumre = `EXISTS (SELECT 1 FROM kullanici_roller kr JOIN roller ro ON ro.id = kr.rol_id WHERE ro.kod = 'zumre' AND kr.user_id = ?)`;
+      let n = say(`SELECT COUNT(*) AS n FROM iletiler i WHERE i.tur = 'duyuru' AND (i.branch_id IS NULL OR i.branch_id = ?)
+        AND (i.rol IN ('hepsi', ?) OR (i.rol = 'zumre' AND ${zumre}))
+        AND NOT EXISTS (SELECT 1 FROM ileti_okundu k WHERE k.ileti_id = i.id AND k.user_id = ?)`, sube, o.role, o.user_id, o.user_id);
+      if (o.role === 'veli') n += say(`SELECT COUNT(*) AS n FROM iletiler i WHERE i.tur = 'mesaj' AND (
+          i.student_membership_id IN (SELECT student_membership_id FROM guardians WHERE parent_membership_id = ?)
+          OR (i.student_membership_id IS NULL AND i.class_id IN (SELECT cs.class_id FROM guardians g JOIN class_students cs ON cs.student_membership_id = g.student_membership_id WHERE g.parent_membership_id = ?)))
+        AND NOT EXISTS (SELECT 1 FROM ileti_okundu k WHERE k.ileti_id = i.id AND k.user_id = ?)`, o.membership_id, o.membership_id, o.user_id);
+      r[o.role === 'ogretmen' ? 'duyurular-ogretmen' : 'duyurular'] = n;
+    }
+    if (o.role === 'veli') r['etut-veli'] = say(`SELECT COUNT(*) AS n FROM etut_katilimcilar ek JOIN etutler e ON e.id = ek.etut_id
+      WHERE e.status = 'planli' AND e.date >= date('now', 'localtime') AND ek.parent_response = 'bekliyor'
+        AND ek.student_membership_id IN (SELECT student_membership_id FROM guardians WHERE parent_membership_id = ?)`, o.membership_id);
+    if (o.role === 'ogrenci') r['odev-takip'] = say(`SELECT COUNT(*) AS n FROM odev_mesajlari WHERE student_membership_id = ? AND yazan_rol = 'ogretmen' AND okundu = 0`, o.membership_id);
+    if (o.role === 'ogretmen') r['odev-takip-ogretmen'] = say(`SELECT COUNT(*) AS n FROM odev_mesajlari m JOIN odevler od ON od.id = m.odev_id JOIN assignments a ON a.id = od.assignment_id
+      WHERE a.teacher_membership_id = ? AND m.yazan_rol = 'ogrenci' AND m.okundu = 0`, o.membership_id);
+    return json(res, 200, r);
+  }
+
   // Tanıtım sayfasından satın alma talebi (herkese açık; yalnızca iletişim bilgisi alır, ödeme alınmaz)
   if (url.pathname === '/api/satin-alma') {
     // Tanıtım sitesi (neademy.com, Cloudflare Pages) başka kökenden gönderir: yalnızca o kökenlere CORS izni

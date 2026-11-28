@@ -117,6 +117,8 @@ class _PanelEkraniState extends State<PanelEkrani> {
   bool _biyometriVar = false;
   String? _kapatilanDuyuru;
   int _yenileme = 0;
+  int _sekme = 0;
+  Map<String, int> _rozet = {};
 
   @override
   void initState() {
@@ -133,6 +135,7 @@ class _PanelEkraniState extends State<PanelEkrani> {
       _yenileme++;
     });
     widget.oturum.ayariYenile();
+    _rozetleriYukle();
     try {
       final j = await widget.oturum.api.get('/api/moduller') as Map<String, dynamic>;
       if (!mounted) return;
@@ -140,6 +143,19 @@ class _PanelEkraniState extends State<PanelEkrani> {
     } on ApiHata catch (e) {
       if (mounted && !e.oturumYok) setState(() => _hata = e.mesaj);
     }
+  }
+
+  Future<void> _rozetleriYukle() async {
+    try {
+      final j = await widget.oturum.api.get('/api/rozetler') as Map<String, dynamic>;
+      if (mounted) setState(() => _rozet = {for (final e in j.entries) e.key: (e.value as num).toInt()});
+    } catch (_) {}
+  }
+
+  /// Bir modülü açar; dönünce rozetler (okunan duyuru vb.) yenilenir.
+  Future<void> _ac(Modul m) async {
+    await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => _hazirEkranlar[m.id]!(widget.oturum.api)));
+    if (mounted) _rozetleriYukle();
   }
 
   @override
@@ -176,7 +192,47 @@ class _PanelEkraniState extends State<PanelEkrani> {
         const PopupMenuItem(value: 'cikis', child: Text('Çıkış yap')),
       ],
     );
-    final ogretmen = ben.rol == 'ogretmen';
+    final gruplar = _gruplar(ben.rol, [...hazir, ...yakinda]);
+    final sekme = _sekme.clamp(0, gruplar.isEmpty ? 0 : gruplar.length - 1);
+    final grup = gruplar.isEmpty ? null : gruplar[sekme];
+    int rozetSayisi(_Grup g) => g.idler.fold(0, (t, m) => t + (_rozet[m.id] ?? 0));
+    Widget icerik() {
+      if (_hata != null) return _Mesaj(_hata!, onTekrar: _yukle);
+      if (moduller == null || grup == null) {
+        return const Padding(padding: EdgeInsets.only(top: 40), child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)));
+      }
+      if (grup.bugun) {
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (duyuru != null && duyuru.id != _kapatilanDuyuru) _DuyuruSeridi(duyuru: duyuru, onKapat: () => setState(() => _kapatilanDuyuru = duyuru.id)),
+            if (ben.rol == 'ogretmen') OgretmenOzeti(key: ValueKey(_yenileme), api: widget.oturum.api) else BugunProgrami(key: ValueKey(_yenileme), api: widget.oturum.api),
+          ],
+        );
+      }
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (duyuru != null && duyuru.id != _kapatilanDuyuru && sekme == 0)
+            _DuyuruSeridi(duyuru: duyuru, onKapat: () => setState(() => _kapatilanDuyuru = duyuru.id)),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(grup.ad, style: serif.copyWith(fontSize: 22, fontWeight: FontWeight.w600)),
+          ),
+          GridView(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, mainAxisSpacing: 10, crossAxisSpacing: 10, mainAxisExtent: 52),
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            children: [
+              for (final m in grup.idler)
+                _Kare(modul: m, hazir: _hazirEkranlar.containsKey(m.id), rozet: _rozet[m.id] ?? 0, onTap: () => _ac(m)),
+            ],
+          ),
+        ],
+      );
+    }
+
     return Scaffold(
       body: Column(
         children: [
@@ -189,53 +245,98 @@ class _PanelEkraniState extends State<PanelEkrani> {
                 padding: EdgeInsets.zero,
                 physics: const AlwaysScrollableScrollPhysics(),
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 16, 18, 32),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        if (ogretmen) OgretmenOzeti(key: ValueKey(_yenileme), api: widget.oturum.api),
-                        const SizedBox(height: 16),
-                        if (duyuru != null && duyuru.id != _kapatilanDuyuru)
-                          _DuyuruSeridi(duyuru: duyuru, onKapat: () => setState(() => _kapatilanDuyuru = duyuru.id)),
-                        if (_hata != null)
-                          _Mesaj(_hata!, onTekrar: _yukle)
-                        else if (moduller == null)
-                          const Padding(
-                            padding: EdgeInsets.only(top: 40),
-                            child: Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
-                          )
-                        else
-                          GridView(
-                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                              crossAxisCount: 2,
-                              mainAxisSpacing: 10,
-                              crossAxisSpacing: 10,
-                              mainAxisExtent: 52,
-                            ),
-                            shrinkWrap: true,
-                            physics: const NeverScrollableScrollPhysics(),
-                            padding: EdgeInsets.zero,
-                            children: [
-                              for (final m in [...hazir, ...yakinda])
-                                _Kare(
-                                  modul: m,
-                                  hazir: _hazirEkranlar.containsKey(m.id),
-                                  onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => _hazirEkranlar[m.id]!(widget.oturum.api))),
-                                ),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ),
+                  Padding(padding: const EdgeInsets.fromLTRB(18, 16, 18, 24), child: icerik()),
                 ],
               ),
             ),
           ),
         ],
       ),
+      bottomNavigationBar: gruplar.length < 2
+          ? null
+          : NavigationBar(
+              selectedIndex: sekme,
+              onDestinationSelected: (i) => setState(() => _sekme = i),
+              destinations: [
+                for (final g in gruplar)
+                  NavigationDestination(
+                    icon: _RozetliSimge(g.simge, rozetSayisi(g)),
+                    selectedIcon: _RozetliSimge(g.dolu, rozetSayisi(g)),
+                    label: g.ad,
+                  ),
+              ],
+            ),
     );
   }
+}
+
+class _Grup {
+  const _Grup(this.ad, this.simge, this.dolu, this.idler, {this.bugun = false});
+
+  final String ad;
+  final IconData simge;
+  final IconData dolu;
+  final List<Modul> idler;
+  final bool bugun;
+}
+
+/// Role göre modül grupları: her grup alt çubukta bir sekme. Listede olmayan modüller son gruba düşer.
+List<_Grup> _gruplar(String rol, List<Modul> tum) {
+  final tanim = switch (rol) {
+    'ogretmen' => [
+      ('Bugün', Icons.today_outlined, Icons.today, <String>[]),
+      ('Derslerim', Icons.menu_book_outlined, Icons.menu_book, ['derslerim', 'takvimim', 'ogrencilerim', 'odev-takip-ogretmen', 'not-girisi', 'etut', 'gelisim-ogretmen', 'kulup-ogretmen']),
+      ('İletişim', Icons.forum_outlined, Icons.forum, ['duyurular-ogretmen', 'veli-bilgilendirme', 'zumrem']),
+      ('Okul', Icons.school_outlined, Icons.school, ['hakkimizda', 'saglik-ogretmen']),
+    ],
+    'ogrenci' => [
+      ('Bugün', Icons.today_outlined, Icons.today, <String>[]),
+      ('Derslerim', Icons.menu_book_outlined, Icons.menu_book, ['ders-programi', 'odev-takip', 'notlarim', 'devamsizlik-ogrenci', 'etut-ogrenci']),
+      ('İletişim', Icons.forum_outlined, Icons.forum, ['duyurular', 'anket-ogrenci']),
+      ('Okul', Icons.school_outlined, Icons.school, ['hakkimizda', 'kulup-ogrenci', 'servis-ogrenci', 'saglik-ogrenci']),
+    ],
+    'veli' => [
+      ('Bugün', Icons.today_outlined, Icons.today, <String>[]),
+      ('Öğrencim', Icons.face_outlined, Icons.face, ['ogrencim', 'ders-programi', 'odev-takip', 'notlarim', 'devamsizlik-veli', 'etut-veli']),
+      ('İletişim', Icons.forum_outlined, Icons.forum, ['duyurular', 'anket-ogrenci']),
+      ('Okul', Icons.school_outlined, Icons.school, ['hakkimizda', 'kulup-ogrenci', 'servis-ogrenci', 'saglik-veli', 'teslim-kodu', 'teslim']),
+    ],
+    _ => [
+      ('Okul', Icons.apartment_outlined, Icons.apartment, ['hakkimizda', 'kurum', 'okul-kurulum', 'kullanici-rol', 'ogrenci-yonetim']),
+      ('Eğitim', Icons.menu_book_outlined, Icons.menu_book, ['okul-takvimi', 'ders-programi-yonetimi', 'sinav-yonetim', 'rapor', 'gelisim-yonetim', 'kulup-yonetimi']),
+      ('İletişim', Icons.forum_outlined, Icons.forum, ['duyuru', 'baskan-toplanti', 'rehberlik']),
+      ('Hizmet', Icons.miscellaneous_services_outlined, Icons.miscellaneous_services, ['saglik-yonetim', 'servis-yonetimi', 'teslim-kapi']),
+    ],
+  };
+  final yerlesen = {for (final t in tanim) ...t.$4};
+  final artan = [
+    for (final m in tum)
+      if (!yerlesen.contains(m.id)) m,
+  ];
+  final sonuc = <_Grup>[];
+  for (final (i, t) in tanim.indexed) {
+    final idler = [
+      for (final id in t.$4)
+        ...tum.where((m) => m.id == id),
+      if (i == tanim.length - 1) ...artan,
+    ];
+    if (idler.isNotEmpty || t.$4.isEmpty) sonuc.add(_Grup(t.$1, t.$2, t.$3, idler, bugun: t.$4.isEmpty));
+  }
+  return sonuc;
+}
+
+class _RozetliSimge extends StatelessWidget {
+  const _RozetliSimge(this.simge, this.sayi);
+
+  final IconData simge;
+  final int sayi;
+
+  @override
+  Widget build(BuildContext context) => Badge(
+    isLabelVisible: sayi > 0,
+    label: Text(sayi > 99 ? '99+' : '$sayi'),
+    child: Icon(simge),
+  );
 }
 
 /// Modül başına ikon rengi (web: .kare[data-modul] --ik); listede olmayan modül gri kalır.
@@ -261,11 +362,12 @@ Color _modulRengi(String id) {
 
 /// Modül kutusu (web: .kare): solda renkli ikon, yanında serif başlık; ekranı olmayan kesik çizgili "Yakında".
 class _Kare extends StatelessWidget {
-  const _Kare({required this.modul, required this.hazir, required this.onTap});
+  const _Kare({required this.modul, required this.hazir, required this.onTap, this.rozet = 0});
 
   final Modul modul;
   final bool hazir;
   final VoidCallback onTap;
+  final int rozet;
 
   @override
   Widget build(BuildContext context) {
@@ -294,6 +396,13 @@ class _Kare extends StatelessWidget {
               style: serif.copyWith(fontSize: 14.5, fontWeight: FontWeight.w600, height: 1.15, color: context.yazi),
             ),
           ),
+          if (rozet > 0)
+            Container(
+              margin: const EdgeInsets.only(left: 6),
+              padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+              decoration: BoxDecoration(color: const Color(0xFFD64545), borderRadius: BorderRadius.circular(10)),
+              child: Text('$rozet', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w700)),
+            ),
         ],
       ),
     );

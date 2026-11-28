@@ -28,32 +28,43 @@ String _sade(String ad) => ad.replaceAll(RegExp(r'\s+kampüsü$', caseSensitive:
 Widget _sayilar(BuildContext context, List<Map<String, dynamic>> okullar, {int? kampus}) {
   final yoklama = _topla(okullar, 'yoklamaToplam');
   final gelmedi = _topla(okullar, 'gelmedi');
-  final parcalar = <(String, String)>[
+  final ana = <(String, String)>[
     if (kampus != null) ('Kampüs', '$kampus'),
-    ('Okul', '${okullar.length}'),
-    for (final (k, ad) in _sayiAdlari) (ad, '${_topla(okullar, k)}'),
+    if (kampus != null || okullar.length != 1) ('Okul', '${okullar.length}'),
+    ('Öğrenci', '${_topla(okullar, 'ogrenci')}'),
+    ('Öğretmen', '${_topla(okullar, 'ogretmen')}'),
+    ('Sınıf', '${_topla(okullar, 'sinif')}'),
     if (yoklama > 0) ('Devamsızlık', '%${(gelmedi * 100 / yoklama).toStringAsFixed(1)}'),
   ];
-  return Wrap(
-    spacing: 8,
-    runSpacing: 8,
+  final ek = ['veli', 'yeniKayit', 'yenileme', 'nakil', 'kayitsiz'];
+  final adlar = {for (final (k, ad) in _sayiAdlari) k: ad};
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      for (final (ad, deger) in parcalar)
-        Container(
-          width: 92,
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 10),
-          decoration: BoxDecoration(color: context.icZemin, borderRadius: BorderRadius.circular(14)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(deger, style: serif.copyWith(fontSize: 20, fontWeight: FontWeight.w600)),
-              Text(ad, style: TextStyle(color: context.soluk, fontSize: 12)),
-            ],
-          ),
-        ),
+      Row(
+        children: [
+          for (final (ad, deger) in ana)
+            Expanded(
+              child: Column(
+                children: [
+                  Text(deger, style: serif.copyWith(fontSize: 21, fontWeight: FontWeight.w600)),
+                  Text(ad, style: TextStyle(color: context.soluk, fontSize: 12)),
+                ],
+              ),
+            ),
+        ],
+      ),
+      const SizedBox(height: 10),
+      Text(
+        [for (final k in ek) '${adlar[k]} ${_topla(okullar, k)}'].join('  ·  '),
+        textAlign: TextAlign.center,
+        style: TextStyle(color: context.soluk, fontSize: 12.5, height: 1.4),
+      ),
     ],
   );
 }
+
+String _goster(String d) => d.replaceFirst(RegExp(r'^https?://(www\.)?'), '').replaceFirst(RegExp(r'/$'), '');
 
 Widget _bilgi(BuildContext context, List<(String, String)> satirlar) {
   final dolu = [
@@ -62,19 +73,15 @@ Widget _bilgi(BuildContext context, List<(String, String)> satirlar) {
   ];
   if (dolu.isEmpty) return const SizedBox.shrink();
   return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       for (final (ad, deger) in dolu)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 3),
+          padding: const EdgeInsets.symmetric(vertical: 5),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(
-                width: 78,
-                child: Text(ad, style: TextStyle(color: context.soluk, fontSize: 13)),
-              ),
-              Expanded(child: Text(deger, style: const TextStyle(fontSize: 14))),
+              SizedBox(width: 96, child: Text(ad, style: TextStyle(color: context.soluk, fontSize: 13))),
+              Expanded(child: Text(deger, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 14))),
             ],
           ),
         ),
@@ -86,9 +93,9 @@ List<(String, String)> _tanitimSatirlari(Map<String, dynamic> x, Map<String, dyn
   final sosyal = ((x['sosyal'] as Map?) ?? const {}).cast<String, dynamic>();
   final adlar = {for (final a in v.l('sosyalAlanlar')) a.s('kod'): a.s('ad')};
   return [
-    ('Web', x.s('web')),
+    ('Web', _goster(x.s('web'))),
     for (final e in sosyal.entries)
-      if ('${e.value}'.isNotEmpty) (adlar[e.key] ?? e.key, '${e.value}'),
+      if ('${e.value}'.isNotEmpty) (adlar[e.key] ?? e.key, _goster('${e.value}')),
   ];
 }
 
@@ -101,8 +108,8 @@ Widget _tanitim(BuildContext context, Map<String, dynamic> x, Map<String, dynami
     children: [
       if (aciklama.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.only(top: 6, bottom: 6),
-          child: Text(aciklama, style: const TextStyle(height: 1.4)),
+          padding: const EdgeInsets.only(top: 8, bottom: 10),
+          child: Text(aciklama, style: const TextStyle(height: 1.45)),
         ),
       _bilgi(context, satirlar),
     ],
@@ -248,43 +255,34 @@ Widget _zumreler(BuildContext context, Map<String, dynamic> o) {
   final z = o.l('zumreler');
   final g = o.l('gorevliler');
   if (z.isEmpty && g.isEmpty) return const SizedBox.shrink();
+  Widget satir(String ad, String alt, {String sag = ''}) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(ad),
+              if (alt.isNotEmpty) Text(alt, style: TextStyle(color: context.soluk, fontSize: 12.5)),
+            ],
+          ),
+        ),
+        if (sag.isNotEmpty) Text(sag, style: TextStyle(color: context.soluk, fontSize: 12.5)),
+      ],
+    ),
+  );
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       if (z.isNotEmpty) ...[
-        const Baslik('Zümreler'),
-        for (final x in z)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(
-              children: [
-                Expanded(child: Text(x.s('brans'))),
-                Text(
-                  '${x.n('ogretmen')} öğretmen${x.s('baskan').isEmpty ? '' : ' · ${x.s('baskan')}'}',
-                  style: TextStyle(color: context.soluk, fontSize: 12.5),
-                ),
-              ],
-            ),
-          ),
+        const Baslik('Zümreler', ust: 22),
+        for (final x in z) satir(x.s('brans'), x.s('baskan').isEmpty ? '' : 'Başkan: ${x.s('baskan')}', sag: '${x.n('ogretmen')} öğretmen'),
       ],
       if (g.isNotEmpty) ...[
-        const Baslik('Görevliler'),
-        for (final x in g)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 3),
-            child: Row(
-              children: [
-                Expanded(child: Text(x.s('ad'))),
-                Flexible(
-                  child: Text(
-                    x.s('gorev'),
-                    textAlign: TextAlign.end,
-                    style: TextStyle(color: context.soluk, fontSize: 12.5),
-                  ),
-                ),
-              ],
-            ),
-          ),
+        const Baslik('Görevliler', ust: 22),
+        for (final x in g) satir(x.s('ad'), x.s('gorev')),
       ],
     ],
   );
@@ -419,21 +417,15 @@ class KampuslerEkrani extends StatelessWidget {
       final kampusler = v.l('kampusler');
       final kurucu = v.l('kurucular').map((c) => c.s('ad')).join(', ');
       return [
-        KartKutu(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(k.s('ad'), style: serif.copyWith(fontSize: 21, fontWeight: FontWeight.w600)),
-              Text(
-                '${kampusler.length} kampüs · ${okullar.length} okul${kurucu.isEmpty ? '' : ' · Kurucu: $kurucu'}',
-                style: TextStyle(color: context.soluk, fontSize: 13),
-              ),
-              const SizedBox(height: 12),
-              _sayilar(context, okullar, kampus: kampusler.length),
-              _tanitim(context, k, v),
-            ],
-          ),
+        Text(k.s('ad'), style: serif.copyWith(fontSize: 22, fontWeight: FontWeight.w600)),
+        Text(
+          '${kampusler.length} kampüs · ${okullar.length} okul${kurucu.isEmpty ? '' : ' · Kurucu: $kurucu'}',
+          style: TextStyle(color: context.soluk, fontSize: 13),
         ),
+        const SizedBox(height: 16),
+        _sayilar(context, okullar, kampus: kampusler.length),
+        const Divider(height: 28),
+        _tanitim(context, k, v),
         if (kampusler.isEmpty) const BosNot('Henüz kampüs eklenmedi.'),
         for (final c in kampusler) ...[
           Baslik('${c.s('ad')} · ${c.l('okullar').length} okul'),
@@ -468,23 +460,16 @@ class _OkulOzeti extends StatelessWidget {
       final o = _tumOkullar(v).where((x) => x.n('id') == okulId).firstOrNull;
       if (o == null) return const [BosNot('Okul bulunamadı.')];
       return [
-        KartKutu(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(o.s('ad'), style: serif.copyWith(fontSize: 21, fontWeight: FontWeight.w600)),
-              if (o.s('tur').isNotEmpty) Text(o.s('tur'), style: TextStyle(color: context.soluk)),
-              const SizedBox(height: 12),
-              _sayilar(context, [o]),
-              const SizedBox(height: 8),
-              _bilgi(context, [('Kurum kodu', o.s('kurumKodu')), ('Telefon', o.s('telefon')), ('E-posta', o.s('eposta')), ('Adres', o.s('adres'))]),
-              _tanitim(context, o, v),
-              const Baslik('Okul yönetimi'),
-              _yoneticiler(context, o, v),
-              _zumreler(context, o),
-            ],
-          ),
-        ),
+        Text(o.s('ad'), style: serif.copyWith(fontSize: 22, fontWeight: FontWeight.w600)),
+        if (o.s('tur').isNotEmpty) Text(o.s('tur'), style: TextStyle(color: context.soluk)),
+        const SizedBox(height: 16),
+        _sayilar(context, [o]),
+        const Divider(height: 28),
+        _bilgi(context, [('Kurum kodu', o.s('kurumKodu')), ('Telefon', o.s('telefon')), ('E-posta', o.s('eposta')), ('Adres', o.s('adres'))]),
+        _tanitim(context, o, v),
+        const Baslik('Okul yönetimi', ust: 22),
+        _yoneticiler(context, o, v),
+        _zumreler(context, o),
       ];
     },
   );
